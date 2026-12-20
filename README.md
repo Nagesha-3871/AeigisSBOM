@@ -70,7 +70,6 @@ jobs:
       - run: python scan.py ./your-model-folder
 If the scan FAILs, the workflow fails — the model cannot be deployed.
 
-```
 
 Project structure
 text
