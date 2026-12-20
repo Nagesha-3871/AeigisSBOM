@@ -1,4 +1,4 @@
-```markdown
+ ```markdown
 # AegisSBOM v0.4
 
 Free, offline AI supply chain scanner. Detects dangerous pickle code
