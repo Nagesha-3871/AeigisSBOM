@@ -1,4 +1,5 @@
 # AegisSBOM v0.2
+![AegisSBOM Scan](https://github.com/Nagesha-3871/AeigisSBOM/actions/workflows/aegis-sbom.yml/badge.svg)
 
 Free, offline AI supply chain scanner. Detects dangerous pickle code
 **without executing it**, and emits a CycloneDX AI-SBOM.
