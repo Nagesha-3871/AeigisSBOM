@@ -1,192 +1,115 @@
-AegisSBOM v0.3
-==============
-![AegisSBOM Scan](https://github.com/Nagesha-3871/AeigisSBOM/actions/workflows/aegis-sbom.yml/badge.svg)
-
-v0.3   - Full test runner (main.py) + SARIF upload to GitHub Security tab.
+```markdown
+# AegisSBOM v0.3
 
 Free, offline AI supply chain scanner. Detects dangerous pickle code
-without executing it, and emits a CycloneDX AI-SBOM.
-Works in CI - drops into GitHub Actions as a deployment gate.
-
-GitHub: https://github.com/Nagesha-3871/AeigisSBOM
-
-
-THE PROBLEM
------------
-
-Companies pull open-weights models, LoRA adapters, and datasets from
-public hubs with zero verification. A pickle file can run arbitrary code
-the moment it's loaded - a classic supply chain attack.
-
-Software has SBOMs. AI has nothing.
-
-
-WHAT IT DOES
-------------
-
-- Reads pickle opcodes without running them (static analysis)
-- Handles raw pickle AND PyTorch zip-based .bin files
-- Flags dangerous calls: os.system / nt.system / posix.system,
-  eval, exec, subprocess, __import__
-- Extracts license + model card metadata
-- Outputs a CycloneDX 1.6 AI-SBOM JSON file
-- Emits SARIF for GitHub PR annotations
-- Runs offline, no GPU, no cloud - works on 4GB RAM
-- Exit code 1 on FAIL - CI can block deployment
-
-
-INSTALL
--------
-
-pip install safetensors
-
-
-USAGE
------
-
-python scan.py <model-folder>
-
-Or the single-file version (no folder setup needed):
-
-python aegis_single.py <model-folder>
-
-Example:
-
-python scan.py ./testdata/good_model
-python scan.py ./testdata/bad_model
-
-
-OUTPUT
-------
-
-Clean model:
-  Verdict: PASS
-  No problems found
-  AI-SBOM written to: ./testdata/good_model/ai-sbom.json
-  SARIF written to: ./testdata/good_model/ai-sbom.sarif
-
-Malicious model:
-  Verdict: FAIL
-  Findings:
-    dangerous_pickle_call: nt.system
-  AI-SBOM written to: ./testdata/bad_model/ai-sbom.json
-  SARIF written to: ./testdata/bad_model/ai-sbom.sarif
-
-
-GITHUB ACTION (CI GATE)
------------------------
-
-Add this to .github/workflows/aegis-sbom.yml:
-
-name: AegisSBOM Scan
-on: [push, pull_request]
-jobs:
-  scan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install safetensors
-      - run: python scan.py ./your-model-folder
-
-If the scan FAILs, the workflow fails - the model cannot be deployed.
-
-CI status badge (add to README.md):
+**without executing it**, and emits a CycloneDX AI-SBOM.
+Works in CI as a deployment gate.
 
 ![AegisSBOM Scan](https://github.com/Nagesha-3871/AeigisSBOM/actions/workflows/aegis-sbom.yml/badge.svg)
 
+## The problem
 
-PROJECT STRUCTURE
------------------
+A pickle file can run arbitrary code the moment it's loaded.
+Companies download models from public hubs with zero verification.
+Software has SBOMs. AI has nothing.
 
-aegis-sbom/
-  aegis_sbom/
-    __init__.py
-    scanner.py       - pickle opcode scan + format detect
-    metadata.py      - license, model card, hashes
-    sbom_writer.py   - CycloneDX JSON output
-    sarif_writer.py  - SARIF output for GitHub
-  .github/workflows/
-    aegis-sbom.yml   - CI gate
-  testdata/
-    good_model/      - clean test model
-    bad_model/       - crafted malicious pickle
-  aegis_single.py    - single-file runnable version
-  scan.py            - CLI entry point
-  scan_all.py        - batch scan helper
-  download_models.py - download 10 real HF models
-  requirements.txt
-  README.md
-  README.txt
+## What it does
 
+- Reads pickle opcodes **without running them**
+- Handles raw pickle + PyTorch zip-based `.bin` files
+- Flags `os.system`, `eval`, `exec`, `subprocess`, `__import__`
+- Extracts license + model card
+- Outputs CycloneDX 1.6 AI-SBOM + SARIF
+- Runs offline, no GPU, 4GB RAM
+- Exit code 1 on FAIL → CI blocks deployment
 
-REAL-WORLD SCAN RESULTS (9 Hugging Face models)
-------------------------------------------------
+## Install
 
-Models scanned:             9
-PASS:                       9
-FAIL:                       0
-Used pickle format (.bin):  8
-Used safetensors:           1
-Missing license file:       9
-Malicious opcodes found:    0
+```bash
+pip install safetensors
+```
 
-Findings:
-- 8 of 9 real models ship in pickle format - the format that executes
-  code on load. None had malicious code, but pickle is where an attack
-  can hide.
-- All 9 had no LICENSE file - license metadata is missing from the
-  default HF download. That's a compliance gap.
-- safetensors is the safe alternative - and it's not the default.
+## Usage
 
+```bash
+python scan.py <model-folder>
+```
 
-VERIFICATION
-------------
+Or single-file:
 
-- Crafted attack (evil.pkl) -> FAIL with nt.system (caught)
-- Clean model (good_model) -> PASS
-- CI gate: green on good_model, red on bad_model
-- False positive fixed (v0.1.1): zip-based PyTorch .bin parsing
+```bash
+python aegis_single.py <model-folder>
+```
 
+Run everything at once:
 
-CHANGELOG
----------
+```bash
+python main.py
+```
 
-v0.2   - SARIF output + GitHub Action CI gate.
-v0.1.1 - Fixed false positive: PyTorch .bin files are zip archives
-         containing pickle, not raw pickle.
-v0.1   - Initial prototype: static pickle opcode scanner + CycloneDX
-         AI-SBOM output.
+## Output
 
+Clean model → `Verdict: PASS` + `ai-sbom.json` + `ai-sbom.sarif`
 
-EXIT CODES
-----------
+Malicious model → `Verdict: FAIL` + finding `nt.system`
 
-0 = PASS (safe to deploy)
-1 = FAIL (block deployment in CI)
+## CI gate
 
+Add `.github/workflows/aegis-sbom.yml` to your repo. Every push scans
+your models. FAIL → workflow fails → model can't deploy.
 
-ROADMAP
--------
+## Real results (9 Hugging Face models)
 
-- Hugging Face API license lookup
-- Upload SARIF to GitHub Security tab (inline PR annotations)
-- Sigstore / cosign signing of the SBOM
-- Dynamic sandbox analysis (opt-in)
-- Weight anomaly detection (NaN/Inf, sparsity)
-- Hugging Face + S3 + registry integrations
+| Metric | Count |
+|--------|-------|
+| PASS | 9 |
+| FAIL | 0 |
+| Pickle format (.bin) | 8 |
+| Missing license | 9 |
+| Malicious code | 0 |
 
+**Finding:** 8/9 real models ship in pickle — the format that executes
+code on load. `safetensors` is the safe alternative, not the default.
 
-LICENSE
--------
+## Project structure
+
+```
+aegis_sbom/
+  scanner.py       - pickle scan + format detect
+  metadata.py      - license + model card
+  sbom_writer.py   - CycloneDX output
+  sarif_writer.py  - SARIF output
+.github/workflows/
+  aegis-sbom.yml   - CI gate
+testdata/
+  good_model/      - clean model
+  bad_model/       - malicious pickle
+scan.py            - CLI
+aegis_single.py    - single-file version
+main.py            - full test runner
+```
+
+## Changelog
+
+- **v0.3** — `main.py` full runner + SARIF to GitHub Security tab
+- **v0.2** — SARIF output + GitHub Action CI gate
+- **v0.1.1** — Fixed zip `.bin` false positive
+- **v0.1** — Initial prototype
+
+## Exit codes
+
+- `0` = PASS
+- `1` = FAIL
+
+## Roadmap
+
+- HF API license lookup
+- Sigstore signing
+- Dynamic sandbox
+- Weight anomaly detection
+
+## License
 
 MIT
+```
 
-
-DISCLAIMER
-----------
-
-Static pickle scanning catches known dangerous opcodes but is not a
-complete guarantee. Always combine with other security controls.
