@@ -3,13 +3,13 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Generated scan outputs (don't commit these)
+# Generated scan outputs
 ai-sbom.json
 ai-sbom.sarif
 
-# Downloaded real models (too big)
+# Downloaded real models
 testdata/real*/
 testdata/real_pickle/
 
-# Helper script
+# Helper
 make_bad.py

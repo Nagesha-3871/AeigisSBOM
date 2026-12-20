@@ -1,7 +1,6 @@
 from huggingface_hub import snapshot_download
 import os
 
-# 10 tiny real models (all <50MB, safe for old laptop)
 MODELS = [
     ("hf-internal-testing/tiny-random-LlamaForCausalLM", "real1"),
     ("hf-internal-testing/tiny-random-BertModel", "real2"),
@@ -25,7 +24,7 @@ for repo, name in MODELS:
     try:
         print(f"Downloading {repo} -> {target}")
         snapshot_download(repo_id=repo, local_dir=target)
-        print(f"  done")
+        print("  done")
     except Exception as e:
         print(f"  FAILED: {e}")
 

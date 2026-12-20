@@ -4,6 +4,8 @@ import os
 from aegis_sbom.scanner import scan_folder
 from aegis_sbom.metadata import extract_metadata
 from aegis_sbom.sbom_writer import write_sbom
+from aegis_sbom.sarif_writer import write_sarif
+
 
 def main():
     if len(sys.argv) < 2:
@@ -19,7 +21,6 @@ def main():
     result = scan_folder(folder)
     meta = extract_metadata(folder)
 
-    # Print a human-readable summary
     print(f"\n📦 Files scanned: {len(result['files'])}")
     print(f"📄 License: {meta.get('license') or 'unknown'}")
     print(f"🎯 Verdict: {result['verdict']}")
@@ -31,13 +32,16 @@ def main():
     else:
         print("\n✅ No problems found")
 
-    # Write the SBOM JSON
     out = os.path.join(folder, "ai-sbom.json")
     write_sbom(result, meta, out)
     print(f"\n📝 AI-SBOM written to: {out}")
 
-    # Exit code: 1 if FAIL (so CI can block deployment)
+    sarif_out = os.path.join(folder, "ai-sbom.sarif")
+    write_sarif(result, sarif_out)
+    print(f"📝 SARIF written to: {sarif_out}")
+
     sys.exit(0 if result["verdict"] == "PASS" else 1)
+
 
 if __name__ == "__main__":
     main()

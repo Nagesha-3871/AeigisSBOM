@@ -31,30 +31,25 @@ pip install safetensors
 Usage
 bash
 python scan.py <model-folder>
-Example:
+Or use the single-file version:
 
 bash
-python scan.py ./testdata/good_model
-python scan.py ./testdata/bad_model
+python aegis_single.py <model-folder>
 Output
 Clean model
 text
 🎯 Verdict: PASS
 ✅ No problems found
 📝 AI-SBOM written to: ./testdata/good_model/ai-sbom.json
+📝 SARIF written to: ./testdata/good_model/ai-sbom.sarif
 Malicious model
 text
 🎯 Verdict: FAIL
 ⚠️  Findings:
    - {'type': 'dangerous_pickle_call', 'call': 'nt.system', ...}
 📝 AI-SBOM written to: ./testdata/bad_model/ai-sbom.json
-The generated ai-sbom.json follows CycloneDX 1.6 — usable by other
-supply chain tools. A SARIF file (ai-sbom.sarif) is also written for
-GitHub code-scanning integration.
-
+📝 SARIF written to: ./testdata/bad_model/ai-sbom.sarif
 GitHub Action (CI gate)
-Add this to .github/workflows/aegis-sbom.yml:
-
 yaml
 name: AegisSBOM Scan
 on: [push, pull_request]
@@ -68,24 +63,24 @@ jobs:
           python-version: '3.11'
       - run: pip install safetensors
       - run: python scan.py ./your-model-folder
-If the scan FAILs, the workflow fails — the model cannot be deployed.
-
 Project structure
 text
 aegis-sbom/
 ├── aegis_sbom/
 │   ├── __init__.py
-│   ├── scanner.py       # pickle opcode scan + format detect
-│   ├── metadata.py      # license, model card, hashes
-│   ├── sbom_writer.py   # CycloneDX JSON output
-│   └── sarif_writer.py  # SARIF output for GitHub
+│   ├── scanner.py
+│   ├── metadata.py
+│   ├── sbom_writer.py
+│   └── sarif_writer.py
 ├── .github/workflows/
-│   └── aegis-sbom.yml   # CI gate
+│   └── aegis-sbom.yml
 ├── testdata/
-│   ├── good_model/      # clean test model
-│   └── bad_model/       # crafted malicious pickle
-├── scan.py              # CLI entry point
-├── scan_all.py          # batch scan helper
+│   ├── good_model/
+│   └── bad_model/
+├── aegis_single.py
+├── scan.py
+├── scan_all.py
+├── download_models.py
 ├── requirements.txt
 └── README.md
 Real-world scan results (9 Hugging Face models)
@@ -109,19 +104,18 @@ default HF download. That's a compliance gap.
 safetensors is the safe alternative — and it's not the default.
 
 Changelog
-v0.2 — Added SARIF output + GitHub Action CI gate.
+v0.2 — SARIF output + GitHub Action CI gate.
 
 v0.1.1 — Fixed false positive: PyTorch .bin files are zip archives
-containing pickle, not raw pickle. Scanner now unzips in memory and
-scans the inner data.pkl.
+containing pickle, not raw pickle.
 
 v0.1 — Initial prototype: static pickle opcode scanner + CycloneDX
 AI-SBOM output.
 
 Exit codes
-0 = PASS (safe to deploy)
+0 = PASS
 
-1 = FAIL (block deployment in CI)
+1 = FAIL
 
 Roadmap
 □ Hugging Face API license lookup
@@ -131,7 +125,3 @@ Roadmap
 □ Hugging Face + S3 + registry integrations
 License
 MIT
-
-Disclaimer
-Static pickle scanning catches known dangerous opcodes but is not a
-complete guarantee. Always combine with other security controls.
