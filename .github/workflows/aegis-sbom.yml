@@ -15,5 +15,14 @@ jobs:
       - name: Install dependencies
         run: pip install safetensors
 
-      - name: Run AegisSBOM
+      - name: Run AegisSBOM on good model (gate)
         run: python scan.py ./testdata/good_model
+
+      - name: Run full test suite
+        run: python main.py
+
+      - name: Upload SARIF to GitHub Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: testdata/good_model/ai-sbom.sarif

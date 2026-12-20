@@ -3,7 +3,7 @@
     "model": "real1",
     "files": 23,
     "verdict": "PASS",
-    "license": "UNKNOWN",
+    "license": "** [More Information Needed]",
     "formats": [
       "onnx",
       "safetensors",
@@ -86,7 +86,7 @@
     "model": "real8",
     "files": 25,
     "verdict": "PASS",
-    "license": "UNKNOWN",
+    "license": "** [More Information Needed]",
     "formats": [
       "onnx",
       "pickle",
