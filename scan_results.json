@@ -1,0 +1,110 @@
+[
+  {
+    "model": "real1",
+    "files": 23,
+    "verdict": "PASS",
+    "license": "UNKNOWN",
+    "formats": [
+      "onnx",
+      "safetensors",
+      "unknown"
+    ],
+    "findings_count": 0
+  },
+  {
+    "model": "real2",
+    "files": 21,
+    "verdict": "PASS",
+    "license": "UNKNOWN",
+    "formats": [
+      "onnx",
+      "pickle",
+      "unknown"
+    ],
+    "findings_count": 0
+  },
+  {
+    "model": "real3",
+    "files": 23,
+    "verdict": "PASS",
+    "license": "UNKNOWN",
+    "formats": [
+      "onnx",
+      "pickle",
+      "unknown"
+    ],
+    "findings_count": 0
+  },
+  {
+    "model": "real4",
+    "files": 21,
+    "verdict": "PASS",
+    "license": "UNKNOWN",
+    "formats": [
+      "onnx",
+      "pickle",
+      "unknown"
+    ],
+    "findings_count": 0
+  },
+  {
+    "model": "real5",
+    "files": 29,
+    "verdict": "PASS",
+    "license": "UNKNOWN",
+    "formats": [
+      "onnx",
+      "pickle",
+      "unknown"
+    ],
+    "findings_count": 0
+  },
+  {
+    "model": "real6",
+    "files": 19,
+    "verdict": "PASS",
+    "license": "UNKNOWN",
+    "formats": [
+      "pickle",
+      "unknown"
+    ],
+    "findings_count": 0
+  },
+  {
+    "model": "real7",
+    "files": 23,
+    "verdict": "PASS",
+    "license": "UNKNOWN",
+    "formats": [
+      "onnx",
+      "pickle",
+      "unknown"
+    ],
+    "findings_count": 0
+  },
+  {
+    "model": "real8",
+    "files": 25,
+    "verdict": "PASS",
+    "license": "UNKNOWN",
+    "formats": [
+      "onnx",
+      "pickle",
+      "unknown"
+    ],
+    "findings_count": 0
+  },
+  {
+    "model": "real10",
+    "files": 25,
+    "verdict": "PASS",
+    "license": "UNKNOWN",
+    "formats": [
+      "onnx",
+      "pickle",
+      "safetensors",
+      "unknown"
+    ],
+    "findings_count": 0
+  }
+]

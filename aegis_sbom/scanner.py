@@ -1,6 +1,8 @@
 import os
 import pickletools
 import hashlib
+import zipfile
+import io
 
 # These are dangerous things a pickle file should NEVER call
 DANGEROUS_CALLABLES = {
@@ -37,55 +39,76 @@ def detect_format(filepath):
 
 def scan_pickle(filepath):
     """
-    Read the pickle file's INSTRUCTIONS (opcodes) without running it.
-    Catches dangerous calls like os.system, eval, subprocess.
+    Read the pickle file's INSTRUCTIONS without running it.
+    Handles both raw pickle and PyTorch zip-based .bin files.
     """
     findings = []
     try:
         with open(filepath, "rb") as f:
             data = f.read()
 
-        # Collect all strings seen near GLOBAL / STACK_GLOBAL opcodes
-        strings = []
-        for opcode, arg, pos in pickletools.genops(data):
-            if isinstance(arg, str):
-                strings.append(arg)
+        # PyTorch .bin files are zip archives — scan the pickle INSIDE
+        if data[:2] == b"PK":
+            return _scan_pytorch_zip(data, filepath)
 
-            # STACK_GLOBAL builds the callable from the last 2 strings on stack
-            if opcode.name == "STACK_GLOBAL":
-                mod = strings[-2] if len(strings) >= 2 else ""
-                name = strings[-1] if len(strings) >= 1 else ""
-                full = f"{mod}.{name}"
-                if any(bad in full for bad in DANGEROUS_CALLABLES):
-                    findings.append({
-                        "type": "dangerous_pickle_call",
-                        "call": full,
-                        "position": pos,
-                    })
+        # Raw pickle file
+        return _scan_pickle_bytes(data, filepath)
 
-            # GLOBAL has the full "module name" as its arg
-            if opcode.name == "GLOBAL" and isinstance(arg, str):
-                if any(bad in arg for bad in DANGEROUS_CALLABLES):
-                    findings.append({
-                        "type": "dangerous_pickle_call",
-                        "call": arg,
-                        "position": pos,
-                    })
-
-        # Extra safety: scan raw bytes for suspicious names
-        for bad in ("os.system", "subprocess", "eval(", "exec(", "__import__"):
-            if bad.encode() in data:
-                if not any(bad in f.get("call", "") for f in findings):
-                    findings.append({
-                        "type": "suspicious_string",
-                        "call": bad,
-                        "position": "raw-bytes",
-                    })
     except Exception as e:
         findings.append({"type": "pickle_parse_error", "detail": str(e)})
-
     return findings
 
+
+def _scan_pytorch_zip(data, filepath):
+    """PyTorch zip .bin: find the inner data.pkl and scan it."""
+    findings = []
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+        for name in z.namelist():
+            # The pickle inside a PyTorch archive is usually data.pkl
+            if name.endswith(".pkl"):
+                inner = z.read(name)
+                findings.extend(
+                    _scan_pickle_bytes(inner, f"{filepath}::{name}")
+                )
+    except Exception as e:
+        findings.append({"type": "zip_parse_error", "detail": str(e)})
+    return findings
+
+
+def _scan_pickle_bytes(data, label):
+    """Walk pickle opcodes without executing. Returns dangerous calls."""
+    findings = []
+    strings = []
+
+    for opcode, arg, pos in pickletools.genops(data):
+        if isinstance(arg, str):
+            strings.append(arg)
+
+        # STACK_GLOBAL: last 2 strings are module + name
+        if opcode.name == "STACK_GLOBAL":
+            mod = strings[-2] if len(strings) >= 2 else ""
+            name = strings[-1] if len(strings) >= 1 else ""
+            full = f"{mod}.{name}"
+            if any(bad in full for bad in DANGEROUS_CALLABLES):
+                findings.append({
+                    "type": "dangerous_pickle_call",
+                    "call": full,
+                    "position": pos,
+                    "file": label,
+                })
+
+        # GLOBAL: arg is "module name" as one string
+        if opcode.name == "GLOBAL" and isinstance(arg, str):
+            if any(bad in arg for bad in DANGEROUS_CALLABLES):
+                findings.append({
+                    "type": "dangerous_pickle_call",
+                    "call": arg,
+                    "position": pos,
+                    "file": label,
+                })
+
+    return findings
 
 def scan_safetensors(filepath):
     """

@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated scan outputs (don't commit these)
+ai-sbom.json
+ai-sbom.sarif
+
+# Downloaded real models (too big)
+testdata/real*/
+testdata/real_pickle/
+
+# Helper script
+make_bad.py
