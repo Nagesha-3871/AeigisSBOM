@@ -1,0 +1,98 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:764fa436-d607-a877-9989-763944d080c6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-20T06:39:42.920122Z",
+    "tools": [
+      {
+        "name": "AegisSBOM",
+        "version": "0.1.0"
+      }
+    ],
+    "component": {
+      "type": "machine-learning-model",
+      "name": "./testdata/bad_model",
+      "properties": [
+        {
+          "name": "ai:license",
+          "value": "Proprietary"
+        },
+        {
+          "name": "ai:verdict",
+          "value": "FAIL"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "name": "ai-sbom.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c921da24601ad14d5e0ca8c52fbe2ed21c4be27bf877395d151a402fa533e885"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ai:format",
+          "value": "unknown"
+        },
+        {
+          "name": "ai:size_bytes",
+          "value": "2089"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "evil.pkl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f358eec8287339e1f75653bc9544cd9d7c3510d85ef8f241ff3e7275c64b5833"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ai:format",
+          "value": "pickle"
+        },
+        {
+          "name": "ai:size_bytes",
+          "value": "46"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "LICENSE",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b904752a04b46e2865b8ea090d74154509bad4f2c84dde3326dc916efc2c58ad"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ai:format",
+          "value": "unknown"
+        },
+        {
+          "name": "ai:size_bytes",
+          "value": "11"
+        }
+      ]
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "type": "dangerous_pickle_call",
+      "call": "nt.system",
+      "position": 25
+    }
+  ]
+}

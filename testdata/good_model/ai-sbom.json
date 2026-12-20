@@ -1,0 +1,92 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:c923ff75-ded3-600d-f0bf-b822339da8ab",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-20T06:37:25.311152Z",
+    "tools": [
+      {
+        "name": "AegisSBOM",
+        "version": "0.1.0"
+      }
+    ],
+    "component": {
+      "type": "machine-learning-model",
+      "name": "./testdata/good_model",
+      "properties": [
+        {
+          "name": "ai:license",
+          "value": "Apache-2.0"
+        },
+        {
+          "name": "ai:verdict",
+          "value": "PASS"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "name": "LICENSE",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ai:format",
+          "value": "unknown"
+        },
+        {
+          "name": "ai:size_bytes",
+          "value": "10"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "model.safetensors",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "411a485216e432ece6b9af94fa32154cf79a2a56d4f81266baa50063f45092bd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ai:format",
+          "value": "safetensors"
+        },
+        {
+          "name": "ai:size_bytes",
+          "value": "10"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "README.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "74e90075721cb1da0762a54c89db8ea6af339f516e2b54e746f2c887d26e71e2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ai:format",
+          "value": "unknown"
+        },
+        {
+          "name": "ai:size_bytes",
+          "value": "45"
+        }
+      ]
+    }
+  ],
+  "vulnerabilities": []
+}
