@@ -1,14 +1,17 @@
- ```markdown
+
+---
+
+```markdown
 # AegisSBOM v0.4
+
+![AegisSBOM Scan](https://github.com/Nagesha-3871/AeigisSBOM/actions/workflows/aegis-sbom.yml/badge.svg)
+![Version](https://img.shields.io/badge/version-0.4.0-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 
 Free, offline AI supply chain scanner. Detects dangerous pickle code
 **without executing it**, and emits a CycloneDX AI-SBOM.
 Works in CI as a deployment gate.
-
-https://github.com/Nagesha-3871/AeigisSBOM/actions/workflows/aegis-sbom.yml/badge.svg
-![Version](https://img.shields.io/badge/version-0.4.0-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 
 ## The problem
 
@@ -119,3 +122,5 @@ main.py            - full test runner
 
 MIT
 ```
+
+---
