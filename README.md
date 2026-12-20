@@ -1,7 +1,3 @@
-
----
-
-```markdown
 # AegisSBOM v0.4
 
 ![AegisSBOM Scan](https://github.com/Nagesha-3871/AeigisSBOM/actions/workflows/aegis-sbom.yml/badge.svg)
@@ -121,6 +117,4 @@ main.py            - full test runner
 ## License
 
 MIT
-```
 
----
