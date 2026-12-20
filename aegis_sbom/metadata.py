@@ -55,3 +55,20 @@ def extract_metadata(folder):
 
     meta["files_count"] = sum(len(files) for _, _, files in os.walk(folder))
     return meta
+
+def fetch_hf_license(repo_id, timeout=5):
+    """Fetch license from Hugging Face API. Free, no auth for public models."""
+    import urllib.request
+    try:
+        url = f"https://huggingface.co/api/models/{repo_id}"
+        with urllib.request.urlopen(url, timeout=timeout) as r:
+            data = json.loads(r.read())
+        license_val = data.get("cardData", {}).get("license") or data.get("license")
+        if license_val:
+            # Clean markdown noise
+            license_val = str(license_val).strip().strip("*").strip()
+            if "More Information Needed" in license_val or not license_val:
+                return None
+        return license_val
+    except Exception:
+        return None

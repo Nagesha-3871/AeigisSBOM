@@ -69,6 +69,11 @@ def main():
     results["bad_sarif_written"] = has_sarif
     results["bad_detected_os_system"] = ("nt.system" in out or "posix.system" in out)
 
+    # 2b. Good model with --online flag
+    print("\n\n### 2b) Scan GOOD model with --online ###")
+    code, out = run([sys.executable, "scan.py", GOOD, "--online"])
+    results["online_flag_works"] = (code == 0)
+
     # 3. Single-file version on both
     print("\n\n### 3) Single-file scanner (aegis_single.py) ###")
     code, out = run([sys.executable, "aegis_single.py", GOOD])
@@ -108,6 +113,7 @@ def main():
         ("Single-file good -> PASS",        results["single_good_pass"]),
         ("Single-file bad -> FAIL",         results["single_bad_fail"]),
         ("Batch scan ran",                  results["batch_scan_ran"]),
+        ("--online flag works",             results["online_flag_works"]),
     ]
 
     passed = 0

@@ -2,17 +2,20 @@
 import sys
 import os
 from aegis_sbom.scanner import scan_folder
-from aegis_sbom.metadata import extract_metadata
+from aegis_sbom.metadata import extract_metadata, fetch_hf_license
 from aegis_sbom.sbom_writer import write_sbom
 from aegis_sbom.sarif_writer import write_sarif
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python scan.py <model-folder>")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    online = "--online" in sys.argv
+
+    if not args:
+        print("Usage: python scan.py <model-folder> [--online]")
         sys.exit(1)
 
-    folder = sys.argv[1]
+    folder = args[0]
     if not os.path.isdir(folder):
         print(f"Error: '{folder}' is not a folder")
         sys.exit(1)
@@ -20,6 +23,17 @@ def main():
     print(f"🔍 Scanning: {folder}")
     result = scan_folder(folder)
     meta = extract_metadata(folder)
+
+    # If license unknown and --online, fetch from HF API
+    if online and not meta.get("license"):
+        repo_id = os.path.basename(os.path.abspath(folder))
+        print(f"🌐 Fetching license from Hugging Face API for '{repo_id}'...")
+        hf_license = fetch_hf_license(repo_id)
+        if hf_license:
+            meta["license"] = hf_license
+            print(f"   found: {hf_license}")
+        else:
+            print("   not found (model may not be public on HF)")
 
     print(f"\n📦 Files scanned: {len(result['files'])}")
     print(f"📄 License: {meta.get('license') or 'unknown'}")
