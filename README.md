@@ -1,11 +1,12 @@
 ```markdown
 # AegisSBOM v0.3
 
+![AegisSBOM Scan](https://github.com/Nagesha-3871/AeigisSBOM/actions/workflows/aegis-sbom.yml/badge.svg)
+
 Free, offline AI supply chain scanner. Detects dangerous pickle code
 **without executing it**, and emits a CycloneDX AI-SBOM.
 Works in CI as a deployment gate.
 
-![AegisSBOM Scan](https://github.com/Nagesha-3871/AeigisSBOM/actions/workflows/aegis-sbom.yml/badge.svg)
 
 ## The problem
 
