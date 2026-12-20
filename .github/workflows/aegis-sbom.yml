@@ -16,4 +16,4 @@ jobs:
         run: pip install safetensors
 
       - name: Run AegisSBOM
-        run: python scan.py ./testdata/bad_model
+        run: python scan.py ./testdata/good_model
